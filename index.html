@@ -1,462 +1,684 @@
 <!DOCTYPE html>
-<style>
-  @import url('https://fonts.googleapis.com/css2?family=Oswald:wght@400;700&family=Roboto+Condensed:wght@400;700&display=swap');
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Canal 7 CA - En Vivo</title>
+  
+  <!-- Fuentes oficiales del noticiero -->
+  <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;700&family=Roboto+Condensed:wght@400;700&display=swap" rel="stylesheet">
 
-  * { margin: 0; padding: 0; box-sizing: border-box; }
+  <style>
+    /* Reset completo para pantalla completa */
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
 
-  body { background: #0a0a1a; overflow: hidden; font-family: 'Roboto Condensed', sans-serif; }
+    body, html {
+      width: 100%;
+      height: 100%;
+      background-color: #05050f;
+      overflow: hidden;
+      font-family: 'Roboto Condensed', sans-serif;
+    }
 
-  .screen {
-    width: 680px;
-    height: 420px;
-    position: relative;
-    overflow: hidden;
-    background: linear-gradient(180deg, #0a0a2e 0%, #0d1a3a 50%, #0a0a1a 100%);
-  }
+    /* Contenedor principal que ocupa todo el viewport */
+    .screen {
+      width: 100%;
+      height: 100%;
+      position: relative;
+      overflow: hidden;
+      background: linear-gradient(180deg, #0a0a2e 0%, #0d1a3a 50%, #0a0a1a 100%);
+      user-select: none;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
 
-  /* Fondo animado tipo noticiero */
-  .bg-globe {
-    position: absolute;
-    top: -30px; left: -30px;
-    width: 480px; height: 480px;
-    border-radius: 50%;
-    background: radial-gradient(circle at 40% 40%, #1a2a6c, #0a0a2e);
-    opacity: 0.3;
-    animation: rotateGlobe 20s linear infinite;
-    border: 1px solid rgba(0,200,255,0.1);
-  }
+    /* Fondo animado tipo noticiero */
+    .bg-globe {
+      position: absolute;
+      top: -10%; 
+      left: -10%;
+      width: 60vmax; 
+      height: 60vmax;
+      border-radius: 50%;
+      background: radial-gradient(circle at 40% 40%, #1a2a6c, #0a0a2e);
+      opacity: 0.25;
+      animation: rotateGlobe 30s linear infinite;
+      border: 1px solid rgba(0,200,255,0.1);
+      pointer-events: none;
+      z-index: 1;
+    }
 
-  @keyframes rotateGlobe {
-    from { transform: rotate(0deg); }
-    to { transform: rotate(360deg); }
-  }
+    @keyframes rotateGlobe {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
 
-  /* Líneas de latitud/longitud decorativas */
-  .grid-lines {
-    position: absolute;
-    top: 0; left: 0;
-    width: 100%; height: 100%;
-    opacity: 0.07;
-    background-image:
-      linear-gradient(0deg, transparent 49%, #00cfff 50%, transparent 51%),
-      linear-gradient(90deg, transparent 49%, #00cfff 50%, transparent 51%);
-    background-size: 60px 60px;
-    animation: moveGrid 8s linear infinite;
-  }
+    /* Líneas de latitud/longitud decorativas */
+    .grid-lines {
+      position: absolute;
+      top: 0; left: 0;
+      width: 100%; height: 100%;
+      opacity: 0.05;
+      background-image:
+        linear-gradient(0deg, transparent 49%, #00cfff 50%, transparent 51%),
+        linear-gradient(90deg, transparent 49%, #00cfff 50%, transparent 51%);
+      background-size: 5vw 5vw;
+      animation: moveGrid 15s linear infinite;
+      pointer-events: none;
+      z-index: 1;
+    }
 
-  @keyframes moveGrid {
-    from { background-position: 0 0; }
-    to { background-position: 60px 60px; }
-  }
+    @keyframes moveGrid {
+      from { background-position: 0 0; }
+      to { background-position: 5vw 5vw; }
+    }
 
-  /* ===== TOP BAR LOGO ===== */
-  .top-bar {
-    position: absolute;
-    top: 0; left: 0; right: 0;
-    height: 56px;
-    background: linear-gradient(90deg, #c8001e 0%, #9a0016 40%, transparent 100%);
-    display: flex;
-    align-items: center;
-    padding: 0 16px;
-    gap: 12px;
-    z-index: 10;
-  }
+    /* ===== TOP BAR LOGO (Solucionado solapamiento usando Flexbox dinámico) ===== */
+    .top-bar {
+      width: 100%;
+      height: 12vh;
+      min-height: 50px;
+      max-height: 80px;
+      background: linear-gradient(90deg, #c8001e 0%, #9a0016 45%, transparent 100%);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 2vw;
+      z-index: 10;
+      position: relative;
+    }
 
-  .channel-logo {
-    font-family: 'Oswald', sans-serif;
-    font-size: 26px;
-    font-weight: 700;
-    color: #fff;
-    letter-spacing: 2px;
-    text-shadow: 2px 2px 0px rgba(0,0,0,0.5);
-  }
+    .top-left-group {
+      display: flex;
+      align-items: center;
+      gap: 1.5vw;
+    }
 
-  .channel-logo span {
-    color: #FFD700;
-  }
+    .channel-logo {
+      font-family: 'Oswald', sans-serif;
+      font-size: clamp(1.5rem, 3vh, 2.5rem);
+      font-weight: 700;
+      color: #fff;
+      letter-spacing: 2px;
+      text-shadow: 2px 2px 0px rgba(0,0,0,0.5);
+      white-space: nowrap;
+    }
 
-  .live-badge {
-    background: #ff0000;
-    color: #fff;
-    font-size: 11px;
-    font-weight: 700;
-    letter-spacing: 1.5px;
-    padding: 3px 8px;
-    border-radius: 3px;
-    animation: blinkLive 1.2s ease-in-out infinite;
-    box-shadow: 0 0 8px rgba(255,0,0,0.6);
-  }
+    .channel-logo span {
+      color: #FFD700;
+    }
 
-  @keyframes blinkLive {
-    0%, 100% { opacity: 1; }
-    50% { opacity: 0.3; }
-  }
+    .live-badge {
+      background: #ff0000;
+      color: #fff;
+      font-size: clamp(0.6rem, 1.2vh, 0.9rem);
+      font-weight: 700;
+      letter-spacing: 1.5px;
+      padding: 0.4em 1em;
+      border-radius: 3px;
+      animation: blinkLive 1.2s ease-in-out infinite;
+      box-shadow: 0 0 8px rgba(255,0,0,0.6);
+      white-space: nowrap;
+      cursor: pointer;
+    }
 
-  .top-time {
-    margin-left: auto;
-    color: rgba(255,255,255,0.8);
-    font-size: 13px;
-    letter-spacing: 1px;
-  }
+    @keyframes blinkLive {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.3; }
+    }
 
-  /* ===== BANNER "BREAKING NEWS" ===== */
-  .breaking-wrapper {
-    position: absolute;
-    top: 60px; left: 0; right: 0;
-    z-index: 20;
-    animation: slideDownIn 0.6s cubic-bezier(0.22,1,0.36,1) forwards;
-  }
+    .top-right-group {
+      display: flex;
+      align-items: center;
+      gap: 2vw;
+    }
 
-  @keyframes slideDownIn {
-    from { transform: translateY(-60px); opacity: 0; }
-    to { transform: translateY(0); opacity: 1; }
-  }
+    /* Banderas de Centroamérica con Flex para evitar desbordes */
+    .flags-row {
+      display: flex;
+      gap: 0.4vw;
+      align-items: center;
+    }
 
-  .breaking-tag {
-    background: #FFD700;
-    color: #0a0a1a;
-    font-family: 'Oswald', sans-serif;
-    font-size: 18px;
-    font-weight: 700;
-    padding: 5px 16px;
-    letter-spacing: 3px;
-    display: inline-block;
-    clip-path: polygon(0 0, 95% 0, 100% 100%, 0 100%);
-    text-transform: uppercase;
-  }
+    .flag-pill {
+      font-size: clamp(1rem, 2.2vh, 1.6rem);
+      background: rgba(0, 0, 0, 0.4);
+      border-radius: 4px;
+      padding: 2px 6px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
 
-  .breaking-bar {
-    background: linear-gradient(90deg, #FFD700 0%, #e5b800 100%);
-    padding: 6px 0 6px 12px;
-    overflow: hidden;
-    position: relative;
-  }
+    .top-time {
+      color: rgba(255,255,255,0.9);
+      font-size: clamp(0.9rem, 1.8vh, 1.3rem);
+      font-family: 'Oswald', sans-serif;
+      letter-spacing: 1px;
+      white-space: nowrap;
+      font-weight: bold;
+      background: rgba(0, 0, 0, 0.3);
+      padding: 4px 10px;
+      border-radius: 4px;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+    }
 
-  .breaking-scroll {
-    white-space: nowrap;
-    animation: scrollText 18s linear infinite;
-    font-family: 'Oswald', sans-serif;
-    font-size: 16px;
-    font-weight: 700;
-    color: #0a0a1a;
-    letter-spacing: 0.5px;
-  }
+    /* ===== BANNER "BREAKING NEWS" ===== */
+    .breaking-wrapper {
+      width: 100%;
+      z-index: 20;
+      animation: slideDownIn 0.6s cubic-bezier(0.22,1,0.36,1) forwards;
+    }
 
-  @keyframes scrollText {
-    0% { transform: translateX(700px); }
-    100% { transform: translateX(-2800px); }
-  }
+    @keyframes slideDownIn {
+      from { transform: translateY(-100%); opacity: 0; }
+      to { transform: translateY(0); opacity: 1; }
+    }
 
-  /* ===== ETIQUETA "NEW" PRINCIPAL ===== */
-  .new-badge-container {
-    position: absolute;
-    top: 148px;
-    left: 50%;
-    transform: translateX(-50%);
-    z-index: 30;
-    text-align: center;
-    animation: popIn 0.8s cubic-bezier(0.34,1.56,0.64,1) 0.4s both;
-  }
+    .breaking-container {
+      display: flex;
+      align-items: stretch;
+      width: 100%;
+    }
 
-  @keyframes popIn {
-    from { transform: translateX(-50%) scale(0.3) rotate(-15deg); opacity: 0; }
-    to { transform: translateX(-50%) scale(1) rotate(0deg); opacity: 1; }
-  }
+    .breaking-tag {
+      background: #FFD700;
+      color: #0a0a1a;
+      font-family: 'Oswald', sans-serif;
+      font-size: clamp(0.9rem, 2vh, 1.4rem);
+      font-weight: 700;
+      padding: 0.5vh 3vw 0.5vh 2vw;
+      letter-spacing: 2px;
+      display: flex;
+      align-items: center;
+      clip-path: polygon(0 0, 90% 0, 100% 100%, 0 100%);
+      text-transform: uppercase;
+      white-space: nowrap;
+      z-index: 2;
+    }
 
-  .new-label {
-    font-family: 'Oswald', sans-serif;
-    font-size: 13px;
-    font-weight: 700;
-    color: #fff;
-    letter-spacing: 4px;
-    display: block;
-    margin-bottom: 2px;
-    opacity: 0.8;
-  }
+    .breaking-bar {
+      background: linear-gradient(90deg, #FFD700 0%, #e5b800 100%);
+      padding: 0.5vh 0;
+      overflow: hidden;
+      position: relative;
+      flex: 1;
+      display: flex;
+      align-items: center;
+    }
 
-  .new-main {
-    font-family: 'Oswald', sans-serif;
-    font-size: 72px;
-    font-weight: 700;
-    color: #FFD700;
-    letter-spacing: 8px;
-    line-height: 1;
-    text-shadow:
-      3px 3px 0px #c8001e,
-      6px 6px 0px rgba(200,0,30,0.4),
-      0 0 30px rgba(255,215,0,0.4);
-    animation: pulseNew 2.5s ease-in-out infinite 1.2s;
-  }
+    .breaking-scroll {
+      display: inline-block;
+      white-space: nowrap;
+      animation: scrollText 22s linear infinite;
+      font-family: 'Oswald', sans-serif;
+      font-size: clamp(0.85rem, 1.8vh, 1.25rem);
+      font-weight: 700;
+      color: #0a0a1a;
+      letter-spacing: 0.5px;
+    }
 
-  @keyframes pulseNew {
-    0%, 100% { text-shadow: 3px 3px 0px #c8001e, 0 0 20px rgba(255,215,0,0.3); }
-    50% { text-shadow: 3px 3px 0px #c8001e, 0 0 40px rgba(255,215,0,0.7), 0 0 80px rgba(255,215,0,0.2); }
-  }
+    @keyframes scrollText {
+      0% { transform: translateX(100vw); }
+      100% { transform: translateX(-100%); }
+    }
 
-  .new-sub {
-    font-family: 'Roboto Condensed', sans-serif;
-    font-size: 11px;
-    font-weight: 700;
-    color: rgba(255,255,255,0.7);
-    letter-spacing: 2px;
-    display: block;
-    margin-top: 2px;
-  }
+    /* ===== CONTENIDO CENTRAL ===== */
+    .middle-content {
+      flex: 1;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      z-index: 5;
+    }
 
-  /* ===== TÍTULO PRINCIPAL ===== */
-  .headline-block {
-    position: absolute;
-    bottom: 78px; left: 0; right: 0;
-    z-index: 20;
-    padding: 0 20px;
-    animation: fadeUp 0.7s ease 1s both;
-  }
+    /* ===== ETIQUETA "NEW" PRINCIPAL ===== */
+    .new-badge-container {
+      text-align: center;
+      animation: popIn 0.8s cubic-bezier(0.34,1.56,0.64,1) 0.4s both;
+      width: 100%;
+      margin-bottom: 2vh;
+    }
 
-  @keyframes fadeUp {
-    from { transform: translateY(20px); opacity: 0; }
-    to { transform: translateY(0); opacity: 1; }
-  }
+    @keyframes popIn {
+      from { transform: scale(0.3) rotate(-15deg); opacity: 0; }
+      to { transform: scale(1) rotate(0deg); opacity: 1; }
+    }
 
-  .headline-category {
-    background: #c8001e;
-    color: #fff;
-    font-family: 'Oswald', sans-serif;
-    font-size: 11px;
-    font-weight: 700;
-    letter-spacing: 3px;
-    padding: 3px 10px;
-    display: inline-block;
-    margin-bottom: 6px;
-    text-transform: uppercase;
-  }
+    .new-label {
+      font-family: 'Oswald', sans-serif;
+      font-size: clamp(0.7rem, 1.6vh, 1.1rem);
+      font-weight: 700;
+      color: #fff;
+      letter-spacing: 4px;
+      display: block;
+      margin-bottom: 0.5vh;
+      opacity: 0.85;
+    }
 
-  .headline-title {
-    font-family: 'Oswald', sans-serif;
-    font-size: 22px;
-    font-weight: 700;
-    color: #fff;
-    line-height: 1.2;
-    text-shadow: 1px 1px 3px rgba(0,0,0,0.9);
-    max-width: 520px;
-  }
+    .new-main {
+      font-family: 'Oswald', sans-serif;
+      font-size: clamp(3rem, 10vh, 7.5rem);
+      font-weight: 700;
+      color: #FFD700;
+      letter-spacing: 8px;
+      line-height: 0.95;
+      text-shadow:
+        3px 3px 0px #c8001e,
+        6px 6px 0px rgba(200,0,30,0.4),
+        0 0 30px rgba(255,215,0,0.45);
+      animation: pulseNew 2.5s ease-in-out infinite 1.2s;
+    }
 
-  .headline-title em {
-    color: #FFD700;
-    font-style: normal;
-  }
+    @keyframes pulseNew {
+      0%, 100% { text-shadow: 3px 3px 0px #c8001e, 0 0 20px rgba(255,215,0,0.3); }
+      50% { text-shadow: 3px 3px 0px #c8001e, 0 0 45px rgba(255,215,0,0.7), 0 0 80px rgba(255,215,0,0.2); }
+    }
 
-  /* ===== TICKER INFERIOR ===== */
-  .ticker-bar {
-    position: absolute;
-    bottom: 0; left: 0; right: 0;
-    height: 38px;
-    background: #0d1a6b;
-    border-top: 3px solid #FFD700;
-    display: flex;
-    align-items: center;
-    z-index: 20;
-    overflow: hidden;
-  }
+    .new-sub {
+      font-family: 'Roboto Condensed', sans-serif;
+      font-size: clamp(0.65rem, 1.4vh, 0.95rem);
+      font-weight: 700;
+      color: rgba(255,255,255,0.75);
+      letter-spacing: 2.5px;
+      display: block;
+      margin-top: 0.8vh;
+      padding: 0 10%;
+    }
 
-  .ticker-label {
-    background: #FFD700;
-    color: #0a0a1a;
-    font-family: 'Oswald', sans-serif;
-    font-size: 13px;
-    font-weight: 700;
-    padding: 0 12px;
-    height: 100%;
-    display: flex;
-    align-items: center;
-    letter-spacing: 1px;
-    white-space: nowrap;
-    flex-shrink: 0;
-  }
+    /* ===== TÍTULO PRINCIPAL ===== */
+    .headline-block {
+      width: 100%;
+      padding: 0 4vw;
+      margin-bottom: 4vh;
+      animation: fadeUp 0.7s ease 1s both;
+    }
 
-  .ticker-text {
-    white-space: nowrap;
-    animation: tickerScroll 25s linear infinite;
-    font-family: 'Roboto Condensed', sans-serif;
-    font-size: 14px;
-    color: #fff;
-    padding-left: 20px;
-    letter-spacing: 0.3px;
-  }
+    @keyframes fadeUp {
+      from { transform: translateY(20px); opacity: 0; }
+      to { transform: translateY(0); opacity: 1; }
+    }
 
-  @keyframes tickerScroll {
-    0% { transform: translateX(600px); }
-    100% { transform: translateX(-3000px); }
-  }
+    .headline-category {
+      background: #c8001e;
+      color: #fff;
+      font-family: 'Oswald', sans-serif;
+      font-size: clamp(0.7rem, 1.5vh, 1rem);
+      font-weight: 700;
+      letter-spacing: 2px;
+      padding: 0.4em 1em;
+      display: inline-block;
+      margin-bottom: 1vh;
+      text-transform: uppercase;
+      border-radius: 2px;
+    }
 
-  /* Estrellas decorativas de fondo */
-  .star {
-    position: absolute;
-    background: #fff;
-    border-radius: 50%;
-    animation: twinkle 3s ease-in-out infinite;
-  }
+    .headline-title {
+      font-family: 'Oswald', sans-serif;
+      font-size: clamp(1.1rem, 3vh, 2.2rem);
+      font-weight: 700;
+      color: #fff;
+      line-height: 1.25;
+      text-shadow: 2px 2px 4px rgba(0,0,0,0.95);
+      max-width: 85%;
+    }
 
-  @keyframes twinkle {
-    0%, 100% { opacity: 0.2; }
-    50% { opacity: 0.8; }
-  }
+    .headline-title em {
+      color: #FFD700;
+      font-style: normal;
+    }
 
-  /* Mapa de CA decorativo */
-  .ca-map-bg {
-    position: absolute;
-    right: 20px;
-    top: 110px;
-    opacity: 0.12;
-    font-size: 90px;
-    color: #00cfff;
-    z-index: 5;
-  }
+    /* ===== TICKER INFERIOR ===== */
+    .ticker-bar {
+      width: 100%;
+      height: 8vh;
+      min-height: 38px;
+      max-height: 60px;
+      background: #0d1a6b;
+      border-top: 3px solid #FFD700;
+      display: flex;
+      align-items: center;
+      z-index: 20;
+      overflow: hidden;
+      position: relative;
+    }
 
-  /* Banderines de CA */
-  .flags-row {
-    position: absolute;
-    top: 18px;
-    right: 80px;
-    display: flex;
-    gap: 4px;
-    z-index: 15;
-    animation: fadeIn 1s 0.5s both;
-  }
+    .ticker-label {
+      background: #FFD700;
+      color: #0a0a1a;
+      font-family: 'Oswald', sans-serif;
+      font-size: clamp(0.8rem, 1.8vh, 1.2rem);
+      font-weight: 700;
+      padding: 0 2vw;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      letter-spacing: 1px;
+      white-space: nowrap;
+      flex-shrink: 0;
+      box-shadow: 5px 0 10px rgba(0,0,0,0.3);
+      z-index: 5;
+    }
 
-  @keyframes fadeIn {
-    from { opacity: 0; }
-    to { opacity: 1; }
-  }
+    .ticker-text {
+      display: inline-block;
+      white-space: nowrap;
+      animation: tickerScroll 28s linear infinite;
+      font-family: 'Roboto Condensed', sans-serif;
+      font-size: clamp(0.8rem, 1.7vh, 1.15rem);
+      color: #fff;
+      padding-left: 20px;
+      letter-spacing: 0.3px;
+    }
 
-  .flag-pill {
-    font-size: 16px;
-    background: rgba(0,0,0,0.4);
-    border-radius: 3px;
-    padding: 1px 4px;
-  }
+    @keyframes tickerScroll {
+      0% { transform: translateX(100vw); }
+      100% { transform: translateX(-100%); }
+    }
 
-  /* Flash rays behind NEW */
-  .rays {
-    position: absolute;
-    top: 148px;
-    left: 50%;
-    transform: translateX(-50%);
-    width: 200px;
-    height: 200px;
-    z-index: 28;
-    animation: spinRays 8s linear infinite;
-    opacity: 0.15;
-  }
+    /* Estrellas decorativas de fondo */
+    .star {
+      position: absolute;
+      background: #fff;
+      border-radius: 50%;
+      animation: twinkle 3s ease-in-out infinite;
+      pointer-events: none;
+      z-index: 1;
+    }
 
-  @keyframes spinRays {
-    from { transform: translateX(-50%) rotate(0deg); }
-    to { transform: translateX(-50%) rotate(360deg); }
-  }
-</style>
+    @keyframes twinkle {
+      0%, 100% { opacity: 0.2; }
+      50% { opacity: 0.8; }
+    }
 
-<div class="screen">
-  <div class="bg-globe"></div>
-  <div class="grid-lines"></div>
+    /* Mapa de CA decorativo */
+    .ca-map-bg {
+      position: absolute;
+      right: 5%;
+      top: 15%;
+      opacity: 0.1;
+      font-size: clamp(4rem, 15vh, 8.5rem);
+      color: #00cfff;
+      z-index: 1;
+      pointer-events: none;
+    }
 
-  <!-- Estrellas de fondo -->
-  <div class="star" style="width:2px;height:2px;top:80px;left:400px;animation-delay:0s"></div>
-  <div class="star" style="width:1px;height:1px;top:100px;left:500px;animation-delay:0.5s"></div>
-  <div class="star" style="width:2px;height:2px;top:140px;left:580px;animation-delay:1s"></div>
-  <div class="star" style="width:1px;height:1px;top:200px;left:460px;animation-delay:1.5s"></div>
-  <div class="star" style="width:2px;height:2px;top:250px;left:550px;animation-delay:0.8s"></div>
-  <div class="star" style="width:1px;height:1px;top:90px;left:300px;animation-delay:2s"></div>
+    /* Rayos dorados detrás del logo central */
+    .rays {
+      position: absolute;
+      width: clamp(150px, 35vh, 320px);
+      height: clamp(150px, 35vh, 320px);
+      z-index: 2;
+      animation: spinRays 15s linear infinite;
+      opacity: 0.15;
+      pointer-events: none;
+    }
 
-  <!-- Mapa decorativo -->
-  <div class="ca-map-bg">🗺️</div>
+    @keyframes spinRays {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
 
-  <!-- TOP BAR -->
-  <div class="top-bar">
-    <div class="channel-logo">CANAL <span>7</span>CA</div>
-    <div class="live-badge">EN VIVO</div>
-    <div class="flags-row">
-      <span class="flag-pill">🇬🇹</span>
-      <span class="flag-pill">🇧🇿</span>
-      <span class="flag-pill">🇸🇻</span>
-      <span class="flag-pill">🇭🇳</span>
-      <span class="flag-pill">🇳🇮</span>
-      <span class="flag-pill">🇨🇷</span>
-      <span class="flag-pill">🇵🇦</span>
+    /* ===== FILTRO RETRO CRT (ACTIVABLE) ===== */
+    .crt-effect::after {
+      content: " ";
+      display: block;
+      position: absolute;
+      top: 0; left: 0; bottom: 0; right: 0;
+      background: 
+        linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.25) 50%), 
+        linear-gradient(90deg, rgba(255, 0, 0, 0.05), rgba(0, 255, 0, 0.02), rgba(0, 0, 255, 0.05));
+      z-index: 99;
+      background-size: 100% 3px, 6px 100%;
+      pointer-events: none;
+    }
+
+    .crt-glow {
+      animation: crtPulse 0.15s infinite;
+    }
+
+    @keyframes crtPulse {
+      0% { opacity: 0.99; }
+      50% { opacity: 1; }
+      100% { opacity: 0.99; }
+    }
+
+    /* Botón Flotante para configurar o activar efectos sin romper la inmersión */
+    .control-float {
+      position: absolute;
+      bottom: 10vh;
+      right: 2vw;
+      z-index: 90;
+      display: flex;
+      gap: 10px;
+      opacity: 0.3;
+      transition: opacity 0.3s ease;
+    }
+
+    .control-float:hover {
+      opacity: 1;
+    }
+
+    .btn-action {
+      background: rgba(13, 26, 107, 0.85);
+      border: 1px solid #FFD700;
+      color: #fff;
+      font-size: 0.8rem;
+      font-weight: bold;
+      padding: 6px 12px;
+      border-radius: 20px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.5);
+      transition: all 0.2s ease;
+    }
+
+    .btn-action:hover {
+      background: #FFD700;
+      color: #0a0a1a;
+      transform: scale(1.05);
+    }
+  </style>
+</head>
+<body>
+
+  <div id="pantallaNoticiero" class="screen">
+    <div class="bg-globe"></div>
+    <div class="grid-lines"></div>
+
+    <!-- Estrellas de fondo dinámicas -->
+    <div class="star" style="width:2px;height:2px;top:20%;left:45%;animation-delay:0s"></div>
+    <div class="star" style="width:1.5px;height:1.5px;top:25%;left:70%;animation-delay:0.5s"></div>
+    <div class="star" style="width:2px;height:2px;top:40%;left:85%;animation-delay:1s"></div>
+    <div class="star" style="width:1.5px;height:1.5px;top:55%;left:60%;animation-delay:1.5s"></div>
+    <div class="star" style="width:2px;height:2px;top:70%;left:80%;animation-delay:0.8s"></div>
+    <div class="star" style="width:1.5px;height:1.5px;top:15%;left:25%;animation-delay:2s"></div>
+
+    <!-- Mapa decorativo de Centroamérica -->
+    <div class="ca-map-bg">🗺️</div>
+
+    <!-- BARRA SUPERIOR (Corregida con grupos Flexbox independientes) -->
+    <div class="top-bar">
+      <div class="top-left-group">
+        <div class="channel-logo">CANAL <span>7</span>CA</div>
+        <div class="live-badge" onclick="reproducirAlerta()">EN VIVO</div>
+      </div>
+      
+      <div class="top-right-group">
+        <div class="flags-row">
+          <span class="flag-pill">🇬🇹</span>
+          <span class="flag-pill">🇧🇿</span>
+          <span class="flag-pill">🇸🇻</span>
+          <span class="flag-pill">🇭🇳</span>
+          <span class="flag-pill">🇳🇮</span>
+          <span class="flag-pill">🇨🇷</span>
+          <span class="flag-pill">🇵🇦</span>
+        </div>
+        <div class="top-time" id="clock">--:--:-- --</div>
+      </div>
     </div>
-    <div class="top-time" id="clock">--:-- --</div>
-  </div>
 
-  <!-- BREAKING BAR -->
-  <div class="breaking-wrapper">
-    <div style="display:flex; align-items:stretch;">
-      <div class="breaking-tag">&#9888; ULTIMA HORA</div>
-      <div class="breaking-bar" style="flex:1; overflow:hidden;">
-        <div class="breaking-scroll">
-          &#9670; ECONOMISTA DICE QUE EL MERCADO COMUN ES "SUPER GUAPO" &#9670; &nbsp;&nbsp;&nbsp;
-          REUNIÓN CUMBRE: PRESIDENTES LLEGAN AL HOTEL... POR SEPARADO &#9670; &nbsp;&nbsp;&nbsp;
-          EXPERTO EN ARANCELES NO SABE QUÉ SON LOS ARANCELES &#9670; &nbsp;&nbsp;&nbsp;
-          MODERNIZACIÓN ECONÓMICA: "YA CASI" DICE MINISTRO &nbsp;&nbsp;&nbsp;
+    <!-- MARQUEE DE ULTIMA HORA (BREAKING BAR) -->
+    <div class="breaking-wrapper">
+      <div class="breaking-container">
+        <div class="breaking-tag">&#9888; ULTIMA HORA</div>
+        <div class="breaking-bar">
+          <div class="breaking-scroll">
+            &#9670; ECONOMISTA DICE QUE EL MERCADO COMUN ES "SUPER GUAPO" &#9670; &nbsp;&nbsp;&nbsp;
+            REUNIÓN CUMBRE: PRESIDENTES LLEGAN AL HOTEL... POR SEPARADO &#9670; &nbsp;&nbsp;&nbsp;
+            EXPERTO EN ARANCELES NO SABE QUÉ SON LOS ARANCELES &#9670; &nbsp;&nbsp;&nbsp;
+            MODERNIZACIÓN ECONÓMICA: "YA CASI" DICE MINISTRO &nbsp;&nbsp;&nbsp;
+          </div>
         </div>
       </div>
     </div>
-  </div>
 
-  <!-- RAYOS DECORATIVOS DETRÁS DEL NEW -->
-  <svg class="rays" viewBox="0 0 200 200">
-    <g transform="translate(100,100)">
-      <line x1="0" y1="-90" x2="0" y2="-60" stroke="#FFD700" stroke-width="8"/>
-      <line x1="0" y1="-90" x2="0" y2="-60" stroke="#FFD700" stroke-width="8" transform="rotate(30)"/>
-      <line x1="0" y1="-90" x2="0" y2="-60" stroke="#FFD700" stroke-width="8" transform="rotate(60)"/>
-      <line x1="0" y1="-90" x2="0" y2="-60" stroke="#FFD700" stroke-width="8" transform="rotate(90)"/>
-      <line x1="0" y1="-90" x2="0" y2="-60" stroke="#FFD700" stroke-width="8" transform="rotate(120)"/>
-      <line x1="0" y1="-90" x2="0" y2="-60" stroke="#FFD700" stroke-width="8" transform="rotate(150)"/>
-      <line x1="0" y1="-90" x2="0" y2="-60" stroke="#FFD700" stroke-width="8" transform="rotate(180)"/>
-      <line x1="0" y1="-90" x2="0" y2="-60" stroke="#FFD700" stroke-width="8" transform="rotate(210)"/>
-      <line x1="0" y1="-90" x2="0" y2="-60" stroke="#FFD700" stroke-width="8" transform="rotate(240)"/>
-      <line x1="0" y1="-90" x2="0" y2="-60" stroke="#FFD700" stroke-width="8" transform="rotate(270)"/>
-      <line x1="0" y1="-90" x2="0" y2="-60" stroke="#FFD700" stroke-width="8" transform="rotate(300)"/>
-      <line x1="0" y1="-90" x2="0" y2="-60" stroke="#FFD700" stroke-width="8" transform="rotate(330)"/>
-    </g>
-  </svg>
+    <!-- SECCIÓN CENTRAL DE CONTENIDO -->
+    <div class="middle-content" onclick="reproducirAlerta()">
+      <!-- RAYOS DECORATIVOS DETRÁS DEL BADGE "NEW" -->
+      <svg class="rays" viewBox="0 0 200 200">
+        <g transform="translate(100,100)">
+          <line x1="0" y1="-90" x2="0" y2="-60" stroke="#FFD700" stroke-width="8"/>
+          <line x1="0" y1="-90" x2="0" y2="-60" stroke="#FFD700" stroke-width="8" transform="rotate(30)"/>
+          <line x1="0" y1="-90" x2="0" y2="-60" stroke="#FFD700" stroke-width="8" transform="rotate(60)"/>
+          <line x1="0" y1="-90" x2="0" y2="-60" stroke="#FFD700" stroke-width="8" transform="rotate(90)"/>
+          <line x1="0" y1="-90" x2="0" y2="-60" stroke="#FFD700" stroke-width="8" transform="rotate(120)"/>
+          <line x1="0" y1="-90" x2="0" y2="-60" stroke="#FFD700" stroke-width="8" transform="rotate(150)"/>
+          <line x1="0" y1="-90" x2="0" y2="-60" stroke="#FFD700" stroke-width="8" transform="rotate(180)"/>
+          <line x1="0" y1="-90" x2="0" y2="-60" stroke="#FFD700" stroke-width="8" transform="rotate(210)"/>
+          <line x1="0" y1="-90" x2="0" y2="-60" stroke="#FFD700" stroke-width="8" transform="rotate(240)"/>
+          <line x1="0" y1="-90" x2="0" y2="-60" stroke="#FFD700" stroke-width="8" transform="rotate(270)"/>
+          <line x1="0" y1="-90" x2="0" y2="-60" stroke="#FFD700" stroke-width="8" transform="rotate(300)"/>
+          <line x1="0" y1="-90" x2="0" y2="-60" stroke="#FFD700" stroke-width="8" transform="rotate(330)"/>
+        </g>
+      </svg>
 
-  <!-- BADGE NEW PRINCIPAL -->
-  <div class="new-badge-container">
-    <span class="new-label">&#11088; EXCLUSIVA REGIONAL &#11088;</span>
-    <div class="new-main">NEW</div>
-    <span class="new-sub">MODERNIZACIÓN ECONÓMICA &amp; MERCADO COMÚN C.A.</span>
-  </div>
+      <!-- BADGE CENTRAL -->
+      <div class="new-badge-container">
+        <span class="new-label">&#11088; EXCLUSIVA REGIONAL &#11088;</span>
+        <div class="new-main">NEW</div>
+        <span class="new-sub">MODERNIZACIÓN ECONÓMICA &amp; MERCADO COMÚN C.A.</span>
+      </div>
 
-  <!-- HEADLINE -->
-  <div class="headline-block">
-    <div class="headline-category">&#128200; Economía Regional</div>
-    <div class="headline-title">
-      <em>Tito Primicia</em> revela: Centroamérica podría unirse...
-      <br>si alguien encuentra el control remoto de la integración
+      <!-- TITULAR DE NOTICIA -->
+      <div class="headline-block">
+        <div class="headline-category">&#128200; Economía Regional</div>
+        <div class="headline-title">
+          <em>Tito Primicia</em> revela: Centroamérica podría unirse...
+          <br>si alguien encuentra el control remoto de la integración
+        </div>
+      </div>
+    </div>
+
+    <!-- TICKER INFERIOR (MARQUEE AHORA) -->
+    <div class="ticker-bar">
+      <div class="ticker-label">AHORA</div>
+      <div class="ticker-text">
+        PIB regional sube 0.3% &#9679; Ministro festeja &#9679; Nadie sabe qué es el PIB &#9679;&nbsp;
+        CAFTA-DR: sigue vigente aunque el nombre suena a desayuno &nbsp;&#9679;&nbsp;
+        Arancel externo común: "lo tenemos guardado desde 1960" &#9679;&nbsp;
+        Guatemala y Honduras acuerdan reunirse "pronto" (TBD) &nbsp;&#9679;&nbsp;
+        El Colón, el Lempira y el Quetzal entran a negociar &#9679; el Quetzal llega tarde &#9679;&nbsp;
+      </div>
+    </div>
+
+    <!-- CONTROLES FLOTANTES SUTILES -->
+    <div class="control-float">
+      <button class="btn-action" onclick="toggleCRT()">
+        <span>📺</span> <span id="lblCRT">Activar CRT</span>
+      </button>
+      <button class="btn-action" onclick="reproducirAlerta()">
+        <span>🚨</span> Sonar Alerta
+      </button>
     </div>
   </div>
 
-  <!-- TICKER INFERIOR -->
-  <div class="ticker-bar">
-    <div class="ticker-label">AHORA</div>
-    <div class="ticker-text">
-      PIB regional sube 0.3% &#9679; Ministro festeja &#9679; Nadie sabe qué es el PIB &#9679;&nbsp;
-      CAFTA-DR: sigue vigente aunque el nombre suena a desayuno &nbsp;&#9679;&nbsp;
-      Arancel externo común: "lo tenemos guardado desde 1960" &#9679;&nbsp;
-      Guatemala y Honduras acuerdan reunirse "pronto" (TBD) &nbsp;&#9679;&nbsp;
-      El Colón, el Lempira y el Quetzal entran a negociar &#9679; el Quetzal llega tarde &#9679;&nbsp;
-    </div>
-  </div>
-</div>
+  <script>
+    // Reloj dinámico de alta precisión para el noticiero
+    function updateClock() {
+      const now = new Date();
+      let h = now.getHours();
+      const m = now.getMinutes().toString().padStart(2, '0');
+      const s = now.getSeconds().toString().padStart(2, '0');
+      const ampm = h >= 12 ? 'PM' : 'AM';
+      h = h % 12 || 12;
+      document.getElementById('clock').textContent = `${h}:${m}:${s} ${ampm}`;
+    }
+    updateClock();
+    setInterval(updateClock, 1000);
 
-<script>
-  function updateClock() {
-    const now = new Date();
-    let h = now.getHours();
-    const m = now.getMinutes().toString().padStart(2,'0');
-    const s = now.getSeconds().toString().padStart(2,'0');
-    const ampm = h >= 12 ? 'PM' : 'AM';
-    h = h % 12 || 12;
-    document.getElementById('clock').textContent = h + ':' + m + ':' + s + ' ' + ampm;
-  }
-  updateClock();
-  setInterval(updateClock, 1000);
-</script>
+    // Activar y desactivar el filtro CRT retro
+    let crtActivo = false;
+    function toggleCRT() {
+      const pantalla = document.getElementById('pantallaNoticiero');
+      const lbl = document.getElementById('lblCRT');
+      
+      crtActivo = !crtActivo;
+      if (crtActivo) {
+        pantalla.classList.add('crt-effect', 'crt-glow');
+        lbl.textContent = 'Desactivar CRT';
+      } else {
+        pantalla.classList.remove('crt-effect', 'crt-glow');
+        lbl.textContent = 'Activar CRT';
+      }
+    }
+
+    // Efecto de sonido sintetizado analógico estilo campanilla/alerta de noticias (Web Audio API)
+    function reproducirAlerta() {
+      try {
+        const AudioContext = window.AudioContext || window.webkitAudioContext;
+        if (!AudioContext) return;
+        const ctx = new AudioContext();
+
+        // Notas clásicas del "Breaking News chime"
+        const notas = [660, 660, 0, 660, 0, 510, 660, 0, 770];
+        const tempo = 0.09;
+
+        notas.forEach((freq, index) => {
+          if (freq === 0) return;
+
+          const osc = ctx.createOscillator();
+          const gainNode = ctx.createGain();
+
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(freq, ctx.currentTime + (index * tempo));
+          
+          gainNode.gain.setValueAtTime(0.12, ctx.currentTime + (index * tempo));
+          gainNode.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + (index * tempo) + 0.1);
+
+          osc.connect(gainNode);
+          gainNode.connect(ctx.destination);
+
+          osc.start(ctx.currentTime + (index * tempo));
+          osc.stop(ctx.currentTime + (index * tempo) + 0.12);
+        });
+
+        // Tono grave simulado de fondo para un efecto estéreo dramático
+        const oscBajo = ctx.createOscillator();
+        const gainBajo = ctx.createGain();
+        oscBajo.type = 'triangle';
+        oscBajo.frequency.setValueAtTime(80, ctx.currentTime);
+        gainBajo.gain.setValueAtTime(0.06, ctx.currentTime);
+        gainBajo.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 1.0);
+        
+        oscBajo.connect(gainBajo);
+        gainBajo.connect(ctx.destination);
+        oscBajo.start(ctx.currentTime);
+        oscBajo.stop(ctx.currentTime + 1.0);
+
+      } catch (e) {
+        console.log("Audio contextual no inicializado debido a restricciones de interacción.");
+      }
+    }
+  </script>
+</body>
+</html>
